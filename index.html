@@ -1,12 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>T-Shirts</title>
-</head>
-<body>
-  
-  
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-Shirts</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="./t-shirts.js"></script>
+
+    <script type="text/babel" data-type="module">
+      import React from "https://esm.sh/react@19";
+      import ReactDOM from "https://esm.sh/react-dom@19/client";
+
+      // console.log(tshirts);
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+
+      function SelectBox({ stock, onSelectChange }) {
+        const selectOptions = [];
+        for (let i = 1; i <= stock; i++) {
+          selectOptions.push(i);
+        }
+        // [1, 2, 3, 4, 5]
+        return (
+          <select className="border p-2 rounded border-gray-300" onChange={onSelectChange}>
+            {selectOptions.map((num) => (
+              <option key={num} value={num}>
+                {num}
+              </option>
+            ))}
+          </select>
+        );
+      }
+
+      function Card({ title, image, price, stock, quantity, onBuy }) {
+        const [selectedQuantity, setSelectedQuantity] = React.useState(quantity);
+
+        function handleQuantityChange(event) {
+          setSelectedQuantity(Number(event.target.value));
+        }
+
+        function handleClick() {
+          onBuy({ title, image, price, stock, quantity: selectedQuantity });
+        }
+
+        return (
+          <div className="border p-4 w-64 h-90 rounded-md">
+            <img src={`./images/${image}`} alt={title} className="w-full h-auto mb-4" />
+            <h2 className="text-xl font-bold mb-2">{title}</h2>
+            <p className="text-gray-700 mb-2">${price}</p>
+            <p className="mb-2">
+              {stock > 0 ? <SelectBox stock={stock} onSelectChange={handleQuantityChange} /> : "Out of Stock"}
+            </p>
+            <button
+              className="px-4 py-2 rounded-full bg-blue-500 text-white cursor-pointer"
+              disabled={stock === 0}
+              onClick={handleClick}
+            >
+              Buy Now
+            </button>
+          </div>
+        );
+      }
+
+      const App = () => {
+        const [shoppingList, setShoppingList] = React.useState(tshirts);
+
+        function handleBuy(tshirt) {
+          const updatedList = shoppingList.map((item) => {
+            if (item.title === tshirt.title) {
+              return { ...item, stock: item.stock - tshirt.quantity };
+            }
+            return item;
+          });
+          setShoppingList(updatedList);
+        }
+
+        const result = shoppingList.map((item, index) => <Card key={index} {...item} onBuy={handleBuy} />);
+        return <div className="flex flex-wrap gap-4 p-4">{result}</div>;
+      };
+
+      root.render(<App />);
+    </script>
+  </body>
 </html>
